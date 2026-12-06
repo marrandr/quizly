@@ -1,0 +1,23 @@
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments & local env files
+.venv/
+.env
+.env.*
+!.env.example
+
+# Build / distribution artifacts
+build/
+dist/
+*.egg-info/
+
+# SQLite database files
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
