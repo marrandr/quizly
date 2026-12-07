@@ -1,0 +1,283 @@
+“// ===================== UTILISATEURS & AUTH =====================
+
+users [icon: user, color: blue] {
+  id uuid pk
+  username string unique
+  email string unique
+  password_hash string
+  avatar_url string
+  bio string
+  xp int
+  level int
+  is_online boolean
+  last_seen_at timestamp
+  created_at timestamp
+  updated_at timestamp
+  deleted_at timestamp
+}
+
+oauth_accounts [icon: key, color: blue] {
+  id uuid pk
+  user_id uuid
+  provider string
+  provider_user_id string
+  access_token string
+  created_at timestamp
+}
+
+two_factor_auth [icon: shield, color: blue] {
+  id uuid pk
+  user_id uuid unique
+  secret string
+  is_enabled boolean
+  backup_codes string
+  enabled_at timestamp
+}
+
+// ===================== SOCIAL =====================
+
+friendships [icon: users, color: green] {
+  id uuid pk
+  requester_id uuid
+  addressee_id uuid
+  status string
+  created_at timestamp
+  accepted_at timestamp
+}
+
+messages [icon: message-circle, color: green] {
+  id uuid pk
+  sender_id uuid
+  receiver_id uuid
+  game_session_id uuid
+  content string
+  is_read boolean
+  created_at timestamp
+}
+
+notifications [icon: bell, color: green] {
+  id uuid pk
+  user_id uuid
+  type string
+  content string
+  is_read boolean
+  created_at timestamp
+}
+
+// ===================== CONTENU (pool de questions par niveau) =====================
+
+levels [icon: layers, color: orange] {
+  id int pk
+  number int unique
+  name string
+  points int
+  time_limit_seconds int
+  description string
+}
+
+questions [icon: help-circle, color: orange] {
+  id uuid pk
+  level_id int
+  content string
+  explanation string
+  is_active boolean
+}
+
+answer_options [icon: check-square, color: orange] {
+  id uuid pk
+  question_id uuid
+  content string
+  is_correct boolean
+  position int
+}
+
+// ===================== PARTIES =====================
+
+game_sessions [icon: play, color: red] {
+  id uuid pk
+  host_id uuid
+  mode string
+  status string
+  max_players int
+  duration_seconds int
+  started_at timestamp
+  ends_at timestamp
+  finished_at timestamp
+  created_at timestamp
+  share_token	string
+  spectator_count int
+}
+
+game_questions [icon: list, color: red] {
+  id uuid pk
+  game_session_id uuid
+  level_id int
+  question_id uuid
+  position int
+}
+
+game_players [icon: user-check, color: red] {
+  id uuid pk
+  game_session_id uuid
+  user_id uuid
+  status string
+  current_level_id int
+  score int
+  rank int
+  question_started_at	timestamp
+  joined_at timestamp
+  finished_at timestamp
+  total_time_ms int
+}
+
+player_answers [icon: edit, color: red] {
+  id uuid pk
+  game_player_id uuid
+  game_question_id uuid
+  answer_option_id uuid
+  is_correct boolean
+  response_time_ms int
+  points_earned int
+  answered_at timestamp
+}
+
+
+
+// ===================== CLASSEMENT & PROGRESSION =====================
+
+user_stats [icon: bar-chart, color: purple] {
+  id uuid pk
+  user_id uuid unique
+  total_games int
+  solo_games int
+  group_games int
+  wins int
+  total_correct int
+  total_answered int
+  updated_at timestamp
+}
+
+user_level_progress [icon: trending-up, color: purple] {
+  id uuid pk
+  user_id uuid
+  level_id int
+  times_reached int
+  times_failed int
+  best_response_time_ms int
+  first_reached_at timestamp
+}
+
+leaderboard_entries [icon: award, color: purple] {
+  id uuid pk
+  user_id uuid
+  score int
+  rank int
+  computed_at timestamp
+}
+
+// ===================== GAMIFICATION =====================
+
+achievements [icon: star, color: yellow] {
+  id int pk
+  code string unique
+  name string
+  description string
+  icon_url string
+  xp_reward int
+  condition_type string
+  condition_value int
+}
+
+user_achievements [icon: star, color: yellow] {
+  id uuid pk
+  user_id uuid
+  achievement_id int
+  progress int
+  unlocked_at timestamp
+}
+
+// ===================== RGPD =====================
+
+data_requests [icon: file-text, color: gray] {
+  id uuid pk
+  user_id uuid
+  type string
+  status string
+  confirmation_token string
+  export_file_url string
+  requested_at timestamp
+  confirmed_at timestamp
+  completed_at timestamp
+}
+
+// ===================== RAG (optionnel) =====================
+
+rag_documents [icon: book, color: teal] {
+  id uuid pk
+  title string
+  source string
+  created_at timestamp
+}
+
+rag_chunks [icon: database, color: teal] {
+  id uuid pk
+  document_id uuid
+  content string
+  embedding vector
+  position int
+}
+
+rag_queries [icon: search, color: teal] {
+  id uuid pk
+  user_id uuid
+  question string
+  answer string
+  created_at timestamp
+}
+
+// ===================== RELATIONS =====================
+
+// Auth
+oauth_accounts.user_id > users.id
+two_factor_auth.user_id - users.id
+
+// Social
+friendships.requester_id > users.id
+friendships.addressee_id > users.id
+messages.sender_id > users.id
+messages.receiver_id > users.id
+messages.game_session_id > game_sessions.id
+notifications.user_id > users.id
+
+// Contenu
+questions.level_id > levels.id
+answer_options.question_id > questions.id
+
+// Parties
+game_sessions.host_id > users.id
+game_questions.game_session_id > game_sessions.id
+game_questions.level_id > levels.id
+game_questions.question_id > questions.id
+game_players.game_session_id > game_sessions.id
+game_players.user_id > users.id
+game_players.current_level_id > levels.id
+player_answers.game_player_id > game_players.id
+player_answers.game_question_id > game_questions.id
+player_answers.answer_option_id > answer_options.id
+
+// Classement & progression
+user_stats.user_id - users.id
+user_level_progress.user_id > users.id
+user_level_progress.level_id > levels.id
+leaderboard_entries.user_id > users.id
+
+// Gamification
+user_achievements.user_id > users.id
+user_achievements.achievement_id > achievements.id
+
+// RGPD
+data_requests.user_id > users.id
+
+// RAG
+rag_chunks.document_id > rag_documents.id
+rag_queries.user_id > users.id”
