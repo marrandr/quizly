@@ -1,54 +1,29 @@
-from django.contrib.auth.models import (
-    AbstractBaseUser,
-    BaseUserManager,
-    PermissionsMixin,
-)
+from django.contrib.auth.models import AbstractUser
 from django.db import models
 
-
-class UserManager(BaseUserManager):
-    def create_user(self, email, username, password=None, **extra_fields):
-        if not email:
-            raise ValueError("User must have an email address")
-        if not username:
-            raise ValueError("User must have a username")
-
-        email = self.normalize_email(email)
-        user = self.model(email=email, username=username, **extra_fields)
-
-        if password:
-            user.set_password(password)
-        else:
-            user.set_unusable_password()
-
-        user.save(using=self._db)
-        return user
-
-    def create_superuser(self, email, username, password=None, **extra_fields):
-        extra_fields.setdefault("is_staff", True)
-        extra_fields.setdefault("is_superuser", True)
-        extra_fields.setdefault("is_active", True)
-
-        if extra_fields.get("is_staff") is not True:
-            raise ValueError("Superuser must have is_staff=True.")
-        if extra_fields.get("is_superuser") is not True:
-            raise ValueError("Superuser must have is_superuser=True.")
-
-        return self.create_user(
-            email=email, username=username, password=password, **extra_fields
-        )
+DEFAULT_AVATAR_URL = "/static/img/default-avatar.png"
 
 
-class User(AbstractBaseUser, PermissionsMixin):
-    username = models.CharField(max_length=150, unique=True)
-    email = models.EmailField(unique=True)
-    is_staff = models.BooleanField(default=False)
-    is_active = models.BooleanField(default=True)
+class User(AbstractUser):
+    email = models.EmailField("adresse e-mail", unique=True)
+    avatar = models.ImageField("avatar", upload_to="avatars/", blank=True)
+    bio = models.TextField("biographie", blank=True, max_length=500)
+    xp = models.PositiveIntegerField("XP total", default=0)
+    level = models.PositiveIntegerField("niveau", default=1)
+    is_online = models.BooleanField("en ligne", default=False)
+    last_seen_at = models.DateTimeField("dernière activité", null=True, blank=True)
+    updated_at = models.DateTimeField("mis à jour le", auto_now=True)
+    deleted_at = models.DateTimeField("supprimé le", null=True, blank=True)
 
-    objects = UserManager()
+    class Meta:
+        verbose_name = "utilisateur"
+        verbose_name_plural = "utilisateurs"
 
-    USERNAME_FIELD = "email"
-    REQUIRED_FIELDS = ["username"]
+    def __str__(self) -> str:
+        return self.username
 
-    def __str__(self):
-        return self.email
+    @property
+    def avatar_url(self) -> str:
+        if self.avatar:
+            return self.avatar.url
+        return DEFAULT_AVATAR_URL

@@ -21,3 +21,6 @@ dist/
 *.db-shm
 *.sqlite
 *.sqlite3
+
+# Uploads locaux
+media/
