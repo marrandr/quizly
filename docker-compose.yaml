@@ -3,13 +3,13 @@ services:
     image: postgres:17
     restart: always
     environment:
-      - POSTGRES_DB=postgres
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
+      POSTGRES_DB: ${POSTGRES_DB:-quizly}
+      POSTGRES_USER: ${POSTGRES_USER:-quizly}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-quizly_dev_password}
     ports:
-      - 5432:5432
+      - "5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-quizly} -d ${POSTGRES_DB:-quizly}"]
       interval: 5s
       timeout: 2s
       retries: 20
