@@ -1,5 +1,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.db.models import UniqueConstraint
+from django.db.models.functions import Lower
 
 DEFAULT_AVATAR_URL = "/static/img/default-avatar.png"
 
@@ -21,6 +23,12 @@ class User(AbstractUser):
     class Meta:
         verbose_name = "utilisateur"
         verbose_name_plural = "utilisateurs"
+        constraints = [
+            UniqueConstraint(
+                Lower("username"),
+                name="unique_lower_username",
+            )
+        ]
 
     def __str__(self) -> str:
         return self.username
