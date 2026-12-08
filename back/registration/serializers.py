@@ -68,6 +68,20 @@ class RegistrationSerializer(serializers.Serializer):
         validators=[validate_password, MinLengthValidator(8)],
     )
 
+    def validate_email(self, value: str):
+        User = get_user_model()
+        normalized_email = value.strip().lower()
+        if User.objects.filter(email__iexact=normalized_email).exists():
+            raise serializers.ValidationError("This email is taken.")
+        return normalized_email
+
+    def validate_username(self, value: str):
+        User = get_user_model()
+        normalized_username = value.strip().lower()
+        if User.objects.filter(username__iexact=normalized_username).exists():
+            raise serializers.ValidationError("This username is taken")
+        return normalized_username
+
     def create(self, validated_data):
         user = get_user_model()
         return user.objects.create_user(**validated_data)
