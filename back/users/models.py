@@ -15,6 +15,9 @@ class User(AbstractUser):
     updated_at = models.DateTimeField("mis à jour le", auto_now=True)
     deleted_at = models.DateTimeField("supprimé le", null=True, blank=True)
 
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS = ["username"]
+
     class Meta:
         verbose_name = "utilisateur"
         verbose_name_plural = "utilisateurs"
