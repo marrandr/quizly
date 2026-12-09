@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     "users",
     "registration",
     "login",
+    "game",
 ]
 
 AUTH_USER_MODEL = "users.User"
