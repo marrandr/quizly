@@ -41,5 +41,5 @@ yarn-error.log*
 next-env.d.ts
 
 # ifram test
-public/game
+public/game_fram
 godot

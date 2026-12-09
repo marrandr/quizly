@@ -1,10 +1,10 @@
 // app/jeu/page.jsx
-export default function Jeu() {
+import NavLeft from "@/components/game/in_game/nav/nav_left";
+
+export default function In_game() {
   return (
-    <iframe
-      src="/game/test.html"
-      style={{ width: "100%", height: "100vh", border: "none" }}
-      allow="fullscreen; autoplay"
-    />
+    <div className="mx-auto h-full w-full max-w-5xl bg-[url('/game/assets/background.svg')] bg-cover bg-no-repeat">
+        <NavLeft />
+    </div>
   );
 }

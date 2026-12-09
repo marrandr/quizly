@@ -2,7 +2,7 @@ import Image from "next/image";
 import logo from "@/public/logo.png";
 
 export function BrandLogo() {
-  return <Image src={logo} alt="Acme logo" className="w-[70px] h-auto" />;
+  return <Image src={logo} alt="Acme logo" loading="eager" className="w-17.5 h-auto" />;
 }
 
 export default function MainLayout({ children }: LayoutProps<"/">) {
