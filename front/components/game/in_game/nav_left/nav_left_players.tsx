@@ -1,9 +1,6 @@
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
-import {
-  SquareChevronDown,
-  SquareChevronUp,
-} from "lucide-react";
+import { SquareChevronDown, SquareChevronUp } from "lucide-react";
 import { useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
@@ -32,11 +29,7 @@ function players_list(players: Player[], isHidden: boolean) {
           />
           <div className={cn("flex flex-col space-y-0.5")}>
             <p className={cn("-mt-5 font-extrabold")}>{player.name}</p>
-            <p
-              className={cn(
-                "-my-2 text-sm font-bold text-yellow-300",
-              )}
-            >
+            <p className={cn("-my-2 text-sm font-bold text-yellow-300")}>
               {player.score}
             </p>
           </div>
@@ -45,19 +38,17 @@ function players_list(players: Player[], isHidden: boolean) {
     );
   });
   return (
-    <div className={cn(
-      "ml-4 p-2.5 grid grid-cols-1 grid-rows-1 justify-items-center h-50 w-50 bg-[url('/game/assets/cards/card1.svg')] bg-contain bg-no-repeat bg-center",
-      isHidden ? "hidden" : "block",
-    )}>
-      <ScrollArea
-            className={cn(
-              "h-45 w-50 justify-self-center",
-            )}
-          >
-            {playersList}
-          </ScrollArea>
+    <div
+      className={cn(
+        "ml-4 p-2.5 grid grid-cols-1 grid-rows-1 justify-items-center h-50 w-50 bg-[url('/game/assets/cards/card1.svg')] bg-contain bg-no-repeat bg-center",
+        isHidden ? "hidden" : "block",
+      )}
+    >
+      <ScrollArea className={cn("h-45 w-50 justify-self-center")}>
+        {playersList}
+      </ScrollArea>
     </div>
-      );
+  );
 }
 
 export default function NavLeftPlayers() {

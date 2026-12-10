@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import NavLeftPlayers from "./nav_left_players";
 
 export default function NavLeft() {

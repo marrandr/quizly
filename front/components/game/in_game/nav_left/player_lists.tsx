@@ -6,23 +6,21 @@ export default function PlayersLists() {
   const icons = {
     menu: "/game/assets/icons/menu.svg",
     sound_off: "/game/assets/icons/sound_off.svg",
-	sound_one: "/game/assets/icons/sound_one.svg",
+    sound_one: "/game/assets/icons/sound_one.svg",
   };
 
   const [soundIcon, setSoundIcon] = useState(icons.sound_one);
   const [isSoundOne, setIsSoindOne] = useState(true);
-  function handleSoundOne () {
-	  setIsSoindOne(!isSoundOne);
-	  if (isSoundOne)
-		  setSoundIcon(icons.sound_one);
-	  else
-		  setSoundIcon(icons.sound_off);
+  function handleSoundOne() {
+    setIsSoindOne(!isSoundOne);
+    if (isSoundOne) setSoundIcon(icons.sound_one);
+    else setSoundIcon(icons.sound_off);
   }
   return (
     <div className="grid grid-cols-2 grid-rows-1 py-4 w-fit gap-2 mx-4">
       <Button
         variant={"secondary"}
-		size={"icon-sm"}
+        size={"icon-sm"}
         className="bg-transparent hover:bg-transparent hover:scale-110"
       >
         <Image
@@ -34,11 +32,11 @@ export default function PlayersLists() {
         />
       </Button>
       <Button
-		onClick={handleSoundOne}
+        onClick={handleSoundOne}
         variant={"secondary"}
-		size={"icon-sm"}
+        size={"icon-sm"}
         className="bg-transparent hover:bg-transparent hover:scale-110"
-	  >
+      >
         <div>
           <Image
             src={soundIcon}

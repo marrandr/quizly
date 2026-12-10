@@ -1,5 +1,3 @@
 export default function TitleScreen() {
-  return (
-    <div>Title Screen</div>
-  );
+  return <div>Title Screen</div>;
 }
