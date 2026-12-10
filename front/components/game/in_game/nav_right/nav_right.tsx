@@ -1,7 +1,7 @@
 import Image from "next/image";
 export default function NavRight() {
   return (
-    <div className="md:w-[150%] md:-translate-x-1/2">
+    <div className="w-28 shrink-0 sm:w-36 md:w-40 lg:w-48">
       <Image
         src="/game/assets/cards/card2.png"
         width={194}

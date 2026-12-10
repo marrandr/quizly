@@ -20,8 +20,8 @@ export default function PlayersLists() {
     <div className="grid grid-cols-2 grid-rows-1 py-4 w-fit gap-2 mx-4">
       <Button
         variant={"secondary"}
-        size={"icon-sm"}
-        className="bg-transparent hover:bg-transparent hover:scale-110"
+        size={"icon-lg"}
+        className="min-h-11 min-w-11 bg-transparent hover:bg-transparent hover:scale-105"
       >
         <Image
           src={icons.menu}
@@ -34,8 +34,8 @@ export default function PlayersLists() {
       <Button
         onClick={handleSoundOne}
         variant={"secondary"}
-        size={"icon-sm"}
-        className="bg-transparent hover:bg-transparent hover:scale-110"
+        size={"icon-lg"}
+        className="min-h-11 min-w-11 bg-transparent hover:bg-transparent hover:scale-105"
       >
         <div>
           <Image

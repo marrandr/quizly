@@ -9,7 +9,7 @@ export default function Content() {
       <div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
         style={{
-          width: "max(100cqw, calc(100cqh * 1024 / 767.52))",
+          width: "max(100vw, calc(100dvh * 1024 / 767.52))",
           aspectRatio: "1024 / 767.52",
         }}
       >

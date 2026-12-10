@@ -10,7 +10,7 @@ export default function Dialogue() {
         alt="Dialogue du quizmaster"
         className="h-auto w-full"
       />
-      <p className="absolute h-[50%] w-[80%] text-[14px] text-center left-[10%] bottom-[40%] z-10 text-gray-900 overflow-hidden">
+      <p className="absolute bottom-[35%] left-[10%] h-[60%] w-[80%] overflow-hidden text-center text-xs leading-tight text-gray-900 sm:text-sm">
         Neque porro quisquam est qui dolorem ipsum quia dolor sit amet,
         consectetur, adipisci velit...
       </p>

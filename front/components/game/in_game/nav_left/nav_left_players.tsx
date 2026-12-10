@@ -95,17 +95,17 @@ export default function NavLeftPlayers() {
         variant={"secondary"}
         size={"icon"}
         className={cn(
-          "ml-2 md:mx-4 bg-transparent hover:bg-transparent hover:scale-110",
+          "ml-2 min-h-11 min-w-11 bg-transparent hover:bg-transparent hover:scale-105 md:mx-4",
         )}
       >
         <SquareChevronUp
-          width={"16"}
-          height={"16"}
+          width={"20"}
+          height={"20"}
           className={cn(isHidden ? "block" : "hidden")}
         />
         <SquareChevronDown
-          width={"16"}
-          height={"16"}
+          width={"20"}
+          height={"20"}
           className={cn(isHidden ? "hidden" : "block")}
         />
       </Button>
