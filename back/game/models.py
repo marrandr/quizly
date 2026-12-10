@@ -1,4 +1,7 @@
+from django.conf import settings
 from django.db import models
+
+from .rules import TOTAL_QUESTIONS, get_prize
 
 
 # Create your models here.
@@ -29,3 +32,31 @@ class Question(models.Model):
     correct_answer = models.CharField(max_length=300)
     incorrect_answers = models.JSONField()
     explanation = models.TextField(blank=True)
+
+
+class GameSession(models.Model):
+    class Status(models.TextChoices):
+        IN_PROGRESS = "in_progress", "In progress"
+        WON = "won", "Won"
+        LOST = "lost", "Lost"
+        TIMEOUT = "timeout", "Timeout"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="game_sessions",
+    )
+    status = models.CharField(
+        max_length=15, choices=Status.choices, default=Status.IN_PROGRESS
+    )
+    correct_answers = models.PositiveSmallIntegerField(default=0)  # 0 à 15
+    created_at = models.DateTimeField(auto_now_add=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    @property
+    def current_position(self):
+        return min(self.correct_answers + 1, TOTAL_QUESTIONS)
+
+    @property
+    def winnings(self):
+        return get_prize(self.correct_answers)
