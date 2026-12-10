@@ -60,3 +60,23 @@ class GameSession(models.Model):
     @property
     def winnings(self):
         return get_prize(self.correct_answers)
+
+
+class GameQuestion(models.Model):
+    game = models.ForeignKey(
+        GameSession, on_delete=models.CASCADE, related_name="game_questions"
+    )
+    question = models.ForeignKey(Question, on_delete=models.PROTECT)
+    position = models.PositiveSmallIntegerField()  # 1 à 15
+    sent_at = models.DateTimeField(null=True, blank=True)  # envoi au joueur
+    answered_at = models.DateTimeField(null=True, blank=True)  # réponse reçue
+    selected_answer = models.CharField(max_length=300, blank=True)
+    is_correct = models.BooleanField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["game", "position"], name="unique_position_per_game"
+            )
+        ]
