@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { useState } from "react";
 
-export default function NavLeftHeader() {
+export default function PlayersLists() {
   const icons = {
     menu: "/game/assets/icons/menu.svg",
     sound_off: "/game/assets/icons/sound_off.svg",
