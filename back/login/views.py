@@ -1,39 +1,43 @@
-
+from django.contrib.auth import login, logout
 from rest_framework import status
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.exceptions import TokenError
-from rest_framework_simplejwt.tokens import RefreshToken
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+
+from .serializers import LoginSerializer
 
 
-class PublicTokenObtainPairView(TokenObtainPairView):
-    permission_classes = [AllowAny]
-
-
-class PublicTokenRefreshView(TokenRefreshView):
-    permission_classes = [AllowAny]
-
-
-class LogoutView(APIView):
+class SessionLoginView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        refresh = request.data.get("refresh")
+        serializer = LoginSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
 
-        if not refresh:
-            return Response(
-                {"detail": "Le refresh token est requis."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        login(request, serializer.validated_data["user"])
+        return Response(
+            {
+                "detail": "Logged in",
+                "username": serializer.validated_data["user"].username,
+            },
+            status=status.HTTP_200_OK,
+        )
 
+
+class SessionLogoutView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
         try:
-            RefreshToken(refresh).blacklist()
-        except TokenError:
-            return Response(
-                {"detail": "Refresh token invalide ou déjà blacklisté."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            logout(request)
+        except:
+            return Response({"success": False})
+        return Response({"success": True})
 
-        return Response(status=status.HTTP_204_NO_CONTENT)
+
+class TestView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        user = request.user
+        return Response({"id": user.id, "email": user.email})

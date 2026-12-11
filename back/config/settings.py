@@ -75,7 +75,7 @@ AUTH_USER_MODEL = "users.User"
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
     ),
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
@@ -190,6 +190,8 @@ MEDIA_ROOT = BASE_DIR / "media"
 # CORS / CSRF (front Next.js -> API Django)
 # L'auth se fait par header "Authorization: Bearer", sans cookie : pas de
 # CORS_ALLOW_CREDENTIALS nécessaire.
+
+CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 
