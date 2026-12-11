@@ -94,7 +94,7 @@
   --sidebar-accent-foreground: oklch(1.0000 0 0);
   --sidebar-border: oklch(0.3540 0.0964 259.3858);
   --sidebar-ring: oklch(0.6904 0.1461 234.8165);
-  --font-sans: 'Inter', sans-serif;
+  --font-sans: var(--font-chakra-sans), sans-serif;
   --font-serif: 'Georgia', serif;
   --font-mono: 'Courier New', monospace;
   --radius: 0.25rem;

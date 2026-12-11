@@ -26,6 +26,11 @@ export type PublicUser = {
   date_joined: string;
 };
 
+export type ProfileUpdate = Pick<
+  CurrentUser,
+  "first_name" | "last_name" | "bio"
+>;
+
 export type LoginResponse = {
   detail: string;
   username: string;
