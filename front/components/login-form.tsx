@@ -63,6 +63,12 @@ export function LoginForm({
                 <Button type="submit" onClick={handleLogin}>
                   Login
                 </Button>
+                <Button type="submit" onClick={logout}>
+                  Logout
+                </Button>
+                <Button type="submit" onClick={test}>
+                  Test
+                </Button>
               </Field>
               <FieldDescription className="text-center">
                 Don&apos;t have an account? <a href="#">Sign up</a>

@@ -1,4 +1,4 @@
-from django.contrib.auth import login
+from django.contrib.auth import login, logout
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -22,6 +22,17 @@ class SessionLoginView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+
+
+class SessionLogoutView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        try:
+            logout(request)
+        except:
+            return Response({"success": False})
+        return Response({"success": True})
 
 
 class TestView(APIView):
