@@ -15,7 +15,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { api } from "@/lib/api";
+import { login } from "@/lib/auth";
 
 type LoginErrorData = {
   detail?: string;
@@ -53,12 +53,9 @@ export function LoginForm({
     setLoading(true);
 
     try {
-      await api("/api/login/", {
-        method: "POST",
-        body: { email, password },
-      });
+      await login(email, password);
 
-      router.replace("/");
+      router.replace("/profile");
       router.refresh();
     } catch (err) {
       setError(getErrorMessage(err));
