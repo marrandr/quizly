@@ -62,7 +62,7 @@ class ProfileApiTests(APITestCase):
     def test_me_requires_authentication(self):
         response = self.client.get(reverse("me"))
 
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_me_returns_private_profile(self):
         self.client.force_authenticate(self.user)

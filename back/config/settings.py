@@ -11,7 +11,6 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
-from datetime import timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -64,7 +63,6 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "corsheaders",
-    "rest_framework_simplejwt.token_blacklist",
     "rest_framework",
     "users",
     "registration",
@@ -80,14 +78,6 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
-}
-
-SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),
-    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
-    "ROTATE_REFRESH_TOKENS": True,
-    "BLACKLIST_AFTER_ROTATION": True,
-    "UPDATE_LAST_LOGIN": True,
 }
 
 MIDDLEWARE = [
@@ -188,12 +178,22 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 
 # CORS / CSRF (front Next.js -> API Django)
-# L'auth se fait par header "Authorization: Bearer", sans cookie : pas de
-# CORS_ALLOW_CREDENTIALS nécessaire.
+# L'auth se fait par cookie de session Django : le front doit envoyer
+# les cookies (credentials: "include") et le header X-CSRFToken.
 
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
+
+# Cookie de session : HttpOnly, le JS ne peut pas le lire.
+# Cookie CSRF : lisible par le JS, c'est lui qui fournit X-CSRFToken.
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SECURE = not DEBUG
+
+CSRF_COOKIE_HTTPONLY = False
+CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SECURE = not DEBUG
 
 
 # Email
