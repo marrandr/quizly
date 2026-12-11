@@ -32,7 +32,7 @@ function Button1(answer: Answer) {
 
 export default function AnswerButton() {
   return (
-    <div className="absolute top-[79%] left-1/2 w-[min(90vw,42rem)] -translate-x-1/2 md:top-[80%]">
+    <div className="absolute top-[80%] md:top-[70%] left-1/2 w-[min(90vw,42rem)] -translate-x-1/2">
       <div className="flex flex-col gap-2">
         <div className="grid grid-cols-2 grid-rows-1 place-items-center gap-2 sm:gap-4">
           <Button1  category="A" choice="Kelloggs Frosties"/>

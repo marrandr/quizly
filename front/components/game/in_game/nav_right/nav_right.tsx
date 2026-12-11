@@ -86,6 +86,7 @@ export default function NavRight() {
                 src="/game/assets/cards/BarWindow.png"
                 width={194}
                 height={610}
+                loading="eager"
                 alt="Panneau des récompenses"
                 className="block h-auto w-full"
             />
