@@ -1,3 +1,4 @@
+
 export default function MainMenu() {
-  return <div>Mainn Menu</div>;
+  return (<div></div>);
 }

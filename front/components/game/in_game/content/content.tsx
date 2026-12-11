@@ -2,6 +2,7 @@ import Image from "next/image";
 import Dialogue from "./dialogue";
 import QuestionCard from "./question_card";
 import AnswerButton from "./answer_button";
+import Jockers from "@/components/game/in_game/content/jockers";
 
 export default function Content() {
   return (
@@ -21,7 +22,9 @@ export default function Content() {
           loading="eager"
           className="pointer-events-none object-fill select-none"
         />
-
+        <div className="absolute flex items-center justify-center md:w-[60%] md:left-[34%] md:top-[10%] left-[12.5%] top-[50%] w-[55%]">
+        <Jockers />
+        </div>
         <div className="pointer-events-none absolute top-[67%] left-1/2 w-[12%] -translate-x-1/2 -translate-y-full">
           <Dialogue />
           <Image

@@ -2,7 +2,7 @@ import BrandLogo from "@/components/brand_logo";
 
 export default function InGameLayout({
   children,
-}: LayoutProps<"/game/in_game">) {
+}: LayoutProps<"/game">) {
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-background">
       {children}
