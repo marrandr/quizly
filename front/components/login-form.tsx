@@ -1,3 +1,4 @@
+"use client";
 import { cn } from "cn";
 
 import { Button } from "@/components/ui/button";
@@ -7,14 +8,30 @@ import {
   FieldDescription,
   FieldGroup,
   FieldLabel,
-  FieldSeparator,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useState } from "react";
+import { api } from "@/lib/api";
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const handleLogin = async () => {
+    try {
+      const response = await api("/api/login/", {
+        method: "POST",
+        body: {
+          email: "admin@quizly.com",
+          password: "admin",
+        },
+      });
+      console.log("login success");
+    } catch {
+      console.log("login failed");
+    }
+  };
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card className="overflow-hidden p-0">
@@ -43,7 +60,9 @@ export function LoginForm({
                 <Input id="password" type="password" required />
               </Field>
               <Field>
-                <Button type="submit">Login</Button>
+                <Button type="submit" onClick={handleLogin}>
+                  Login
+                </Button>
               </Field>
               <FieldDescription className="text-center">
                 Don&apos;t have an account? <a href="#">Sign up</a>

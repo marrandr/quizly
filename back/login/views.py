@@ -1,28 +1,32 @@
-from rest_framework.permissions import AllowAny
+from django.contrib.auth import login
+from rest_framework import status
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from rest_framework.views import APIView
+
+from .serializers import LoginSerializer
 
 
-class PublicTokenObtainPairView(TokenObtainPairView):
+class SessionLoginView(APIView):
     permission_classes = [AllowAny]
 
-    def post(self, request, *args, **kwargs):
-        response = super().post(request, *args, **kwargs)
-        tokens = response.data
-        access = tokens["access"]
-        refresh = tokens["refresh"]
+    def post(self, request):
+        serializer = LoginSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
 
-        try:
-            res = Response({"success": True})
-
-            res.set_cookie(key="access_token", value=access, httponly=True, secure=True)
-            res.set_cookie(
-                key="refresh_token", value=refresh, httponly=True, secure=True
-            )
-            return res
-        except:
-            return Response({"success": False})
+        login(request, serializer.validated_data["user"])
+        return Response(
+            {
+                "detail": "Logged in",
+                "username": serializer.validated_data["user"].username,
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
-class PublicTokenRefreshView(TokenRefreshView):
-    permission_classes = [AllowAny]
+class TestView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        user = request.user
+        return Response({"id": user.id, "email": user.email})
