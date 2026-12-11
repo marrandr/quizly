@@ -1,6 +1,8 @@
 import { ofetch } from "ofetch";
 
-const BASE_URL = "http://localhost:8000";
+// Empty base URL: requests stay on the Next origin and are forwarded to
+// Django by the /api rewrite in next.config.ts.
+const BASE_URL = "";
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 function getCookie(name: string): string | null {

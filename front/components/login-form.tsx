@@ -1,4 +1,8 @@
 "use client";
+
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { cn } from "cn";
 
 import { Button } from "@/components/ui/button";
@@ -6,37 +10,68 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
 import { api } from "@/lib/api";
+
+type LoginErrorData = {
+  detail?: string;
+  non_field_errors?: string[];
+  email?: string[];
+  password?: string[];
+};
+
+function getErrorMessage(error: unknown): string {
+  const data = (error as { data?: LoginErrorData })?.data;
+  if (!data) return "Connexion impossible. Réessaie.";
+
+  return (
+    data.detail ??
+    data.non_field_errors?.[0] ??
+    data.email?.[0] ??
+    data.password?.[0] ??
+    "Email ou mot de passe incorrect."
+  );
+}
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-  const handleLogin = async () => {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setLoading(true);
+
     try {
-      const response = await api("/api/login/", {
+      await api("/api/login/", {
         method: "POST",
-        body: {
-          email: "admin@quizly.com",
-          password: "admin",
-        },
+        body: { email, password },
       });
-      console.log("login success");
-    } catch {
-      console.log("login failed");
+
+      router.replace("/");
+      router.refresh();
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
     }
-  };
+  }
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card className="overflow-hidden p-0">
         <CardContent className="grid p-0 md:grid-cols-2">
-          <form className="p-6 md:p-8">
+          <form className="p-6 md:p-8" onSubmit={handleSubmit}>
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
                 <h1 className="text-2xl font-bold">Welcome back</h1>
@@ -48,26 +83,31 @@ export function LoginForm({
                 <FieldLabel htmlFor="email">Email</FieldLabel>
                 <Input
                   id="email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   placeholder="mrakotos@quizly.com"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
                   required
                 />
               </Field>
               <Field>
-                <div className="flex items-center">
-                  <FieldLabel htmlFor="password">Password</FieldLabel>
-                </div>
-                <Input id="password" type="password" required />
+                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <Input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  required
+                />
               </Field>
+              {error ? <FieldError>{error}</FieldError> : null}
               <Field>
-                <Button type="submit" onClick={handleLogin}>
-                  Login
-                </Button>
-                <Button type="submit" onClick={logout}>
-                  Logout
-                </Button>
-                <Button type="submit" onClick={test}>
-                  Test
+                <Button type="submit" disabled={loading}>
+                  {loading ? "Connexion..." : "Login"}
                 </Button>
               </Field>
               <FieldDescription className="text-center">
@@ -76,10 +116,13 @@ export function LoginForm({
             </FieldGroup>
           </form>
           <div className="relative hidden bg-muted md:block">
-            <img
+            <Image
               src="/logo.png"
-              alt="Image"
-              className="absolute inset-0 h-full w-full object-contain "
+              alt="Quizly"
+              fill
+              priority
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="object-contain"
             />
           </div>
         </CardContent>
