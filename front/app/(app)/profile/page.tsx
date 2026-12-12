@@ -3,12 +3,11 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { CalendarDays, Pencil, Zap } from "lucide-react";
+import type { CSSProperties } from "react";
+import { Pencil, Star, Zap } from "lucide-react";
 
 import { ProfileForm } from "@/components/profile/profile-form";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { useCurrentUser } from "@/hooks/use-current-user";
 
 function formatMonthYear(value: string) {
@@ -28,6 +27,34 @@ function formatLastSeen(value: string | null) {
     minute: "2-digit",
   }).format(new Date(value));
 }
+
+// Rectangle dont deux coins (haut gauche, bas droite) sont coupés en biseau.
+function chamfer(size: number) {
+  return `polygon(${size}px 0, 100% 0, 100% calc(100% - ${size}px), calc(100% - ${size}px) 100%, 0 100%, 0 ${size}px)`;
+}
+
+// Le cadre est fait de deux couches : un dégradé (le "trait") et, par-dessus,
+// le fond de la carte, un peu plus petit. Un vrai `border` serait coupé par le
+// clip-path, d'où cette astuce.
+const FRAME_STYLE: CSSProperties = {
+  clipPath: chamfer(24),
+  background: "linear-gradient(135deg, var(--accent), var(--chart-4))",
+  padding: "1.5px",
+};
+
+const PANEL_STYLE: CSSProperties = {
+  clipPath: chamfer(23),
+  backgroundImage:
+    "linear-gradient(color-mix(in oklab, var(--accent) 7%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--accent) 7%, transparent) 1px, transparent 1px)",
+  backgroundSize: "32px 32px",
+};
+
+const AVATAR_RING_STYLE: CSSProperties = {
+  background:
+    "conic-gradient(from 200deg, var(--accent), var(--chart-4), var(--accent))",
+};
+
+const LABEL = "text-[0.65rem] font-bold uppercase tracking-[0.3em]";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -72,77 +99,73 @@ export default function ProfilePage() {
         }}
       />
 
-      <Card className="relative gap-0 overflow-hidden border border-white/10 bg-card/50 pt-0 backdrop-blur-xl">
-        {/* Bannière HUD */}
+      <div style={FRAME_STYLE}>
         <div
-          className="flex h-28 items-start justify-between border-b border-white/10 p-4"
-          style={{
-            background:
-              "linear-gradient(120deg, color-mix(in oklab, var(--primary) 55%, transparent), color-mix(in oklab, var(--accent) 35%, transparent))",
-          }}
+          style={PANEL_STYLE}
+          className="flex flex-col gap-6 bg-card/85 p-6 backdrop-blur-xl sm:p-8"
         >
-          <div>
-            <p className="text-[0.6rem] font-bold uppercase tracking-[0.3em] text-white/70">
-              Niveau
-            </p>
-            <p className="text-4xl font-bold leading-none tabular-nums">
-              {user.level}
-            </p>
-          </div>
-          <div className="flex items-center gap-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-background/25 px-2 py-1 text-[0.6rem] font-bold uppercase tracking-[0.18em]">
+          {/* En-tête : titre de section + statut */}
+          <div className="flex items-center justify-between gap-3">
+            <span className={`${LABEL} text-accent`}>{"// Profil joueur"}</span>
+            <span
+              className={`inline-flex items-center gap-2 border px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-[0.18em] ${
+                user.is_online
+                  ? "border-chart-2 text-chart-2"
+                  : "border-border text-muted-foreground"
+              }`}
+            >
               <span
-                className={
-                  user.is_online
-                    ? "size-1.5 rounded-full bg-chart-2"
-                    : "size-1.5 rounded-full bg-white/50"
-                }
+                className={`size-2 rounded-full ${
+                  user.is_online ? "bg-chart-2" : "bg-muted-foreground"
+                }`}
               />
               {user.is_online ? "En ligne" : "Hors ligne"}
             </span>
-            {!editing ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                className="text-foreground hover:bg-white/10 hover:text-foreground"
-                aria-label="Modifier le profil"
-                onClick={() => setEditing(true)}
-              >
-                <Pencil className="size-4" />
-              </Button>
-            ) : null}
           </div>
-        </div>
 
-        <CardContent className="-mt-12 flex flex-col items-center text-center">
-          <Image
-            src={user.avatar_url}
-            alt={`Avatar de ${user.username}`}
-            width={96}
-            height={96}
-            className="size-24 rounded-full border-4 border-card bg-card object-cover"
-          />
+          {/* Identité : avatar + niveau + pseudo */}
+          <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
+            <div className="relative shrink-0">
+              <div
+                className="rounded-full p-1.5 shadow-[0_0_28px_color-mix(in_oklab,var(--accent)_35%,transparent)]"
+                style={AVATAR_RING_STYLE}
+              >
+                <Image
+                  src={user.avatar_url}
+                  alt={`Avatar de ${user.username}`}
+                  width={96}
+                  height={96}
+                  className="size-24 rounded-full border-4 border-card bg-card object-cover"
+                />
+              </div>
+              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap bg-accent px-3 py-0.5 text-xs font-bold uppercase tracking-[0.14em] text-background">
+                Niv {user.level}
+              </span>
+            </div>
 
-          <p className="mt-3 text-[0.6rem] font-bold uppercase tracking-[0.35em] text-accent">
-            Joueur
-          </p>
-          <h1 className="truncate text-2xl font-bold uppercase tracking-[0.12em]">
-            {user.username}
-          </h1>
-          {fullName ? (
-            <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em]">
-              {fullName}
-            </p>
-          ) : null}
-          {!user.is_online ? (
-            <p className="mt-1 text-xs text-muted-foreground">
-              Dernière activité : {formatLastSeen(user.last_seen_at)}
-            </p>
-          ) : null}
+            <div className="flex min-w-0 flex-col gap-1">
+              <span className={`${LABEL} text-muted-foreground`}>Joueur</span>
+              <h1 className="truncate text-3xl font-bold uppercase leading-tight tracking-[0.08em]">
+                {user.username}
+              </h1>
+              {fullName ? (
+                <p className="text-sm font-semibold text-muted-foreground">
+                  {fullName}
+                </p>
+              ) : null}
+              <p className="text-xs text-muted-foreground">
+                Membre depuis {formatMonthYear(user.date_joined)}
+              </p>
+              {!user.is_online ? (
+                <p className="text-xs text-muted-foreground">
+                  Dernière activité : {formatLastSeen(user.last_seen_at)}
+                </p>
+              ) : null}
+            </div>
+          </div>
 
           {editing ? (
-            <div className="mt-5 w-full text-left">
+            <div className="border border-accent/25 bg-accent/5 p-4">
               <ProfileForm
                 user={user}
                 onSaved={handleSaved}
@@ -151,36 +174,51 @@ export default function ProfilePage() {
             </div>
           ) : (
             <>
-              <p className="mt-4 max-w-md text-sm leading-relaxed tracking-wide">
-                {user.bio || "Aucune bio pour le moment."}
-              </p>
-
-              <Separator className="my-4" />
-
-              <dl className="grid w-full grid-cols-2 gap-3 text-left">
-                <div className="rounded-lg border border-white/10 bg-background/30 px-4 py-3">
-                  <dt className="flex items-center gap-2 text-[0.6rem] font-bold uppercase tracking-[0.22em] text-muted-foreground">
-                    <Zap className="size-3.5 text-accent" />
-                    XP total
+              {/* Stats. La barre de progression vers le niveau suivant
+                  viendra avec E3 (xp_to_next_level). */}
+              <dl className="grid grid-cols-2 gap-3">
+                <div className="border border-accent/25 bg-accent/5 px-4 py-3">
+                  <dt
+                    className={`${LABEL} flex items-center gap-2 text-muted-foreground`}
+                  >
+                    <Star className="size-3.5 text-accent" aria-hidden="true" />
+                    Niveau
                   </dt>
                   <dd className="text-2xl font-bold tabular-nums">
-                    {user.xp}
+                    {user.level}
                   </dd>
                 </div>
-                <div className="rounded-lg border border-white/10 bg-background/30 px-4 py-3">
-                  <dt className="flex items-center gap-2 text-[0.6rem] font-bold uppercase tracking-[0.22em] text-muted-foreground">
-                    <CalendarDays className="size-3.5 text-accent" />
-                    Membre
+                <div className="border border-accent/25 bg-accent/5 px-4 py-3">
+                  <dt
+                    className={`${LABEL} flex items-center gap-2 text-muted-foreground`}
+                  >
+                    <Zap className="size-3.5 text-accent" aria-hidden="true" />
+                    XP total
                   </dt>
-                  <dd className="text-lg font-bold uppercase tracking-[0.08em]">
-                    {formatMonthYear(user.date_joined)}
-                  </dd>
+                  <dd className="text-2xl font-bold tabular-nums">{user.xp}</dd>
                 </div>
               </dl>
+
+              <div className="flex flex-col gap-2 border border-accent/25 bg-accent/5 p-4">
+                <span className={`${LABEL} text-accent`}>Bio</span>
+                <p className="text-sm leading-relaxed">
+                  {user.bio || "Aucune bio pour le moment."}
+                </p>
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 self-start border-accent px-5 font-bold uppercase tracking-[0.2em] text-accent hover:bg-accent/10 hover:text-accent"
+                onClick={() => setEditing(true)}
+              >
+                <Pencil className="size-4" aria-hidden="true" />
+                Modifier le profil
+              </Button>
             </>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </section>
   );
 }
