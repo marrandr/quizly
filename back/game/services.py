@@ -1,4 +1,5 @@
 import random
+from turtle import position
 from unicodedata import category
 
 from django.db import transaction
@@ -21,12 +22,28 @@ def create_game(user):
       3. créer les 15 GameQuestion avec position 1..15 dans l'ordre easy -> hard
          (liste de GameQuestion(...) puis bulk_create)
     """
-   gameSession = GameSession.objects.create(user=user)
-   easy = list(Question.objects.filter(difficulty="easy").values_list("id", flat=True).random.sample(ids, 5)
-   medium = list(Question.objects.filter(difficulty="medium").values_list("id", flat=True).random.sample(ids, 5)
-   hard = list(Question.objects.filter(difficulty="hard").values_list("id", flat=True).random.sample(ids, 5)
-   allQuestion = easy + medium + hard
-    raise NotImplementedError
+    gameSession = GameSession.objects.create(user=user)
+    easyId = list(
+        Question.objects.filter(difficulty="easy").values_list("id", flat=True)
+    )
+    mediumId = list(
+        Question.objects.filter(difficulty="medium").values_list("id", flat=True)
+    )
+    hardId = list(
+        Question.objects.filter(difficulty="hard").values_list("id", flat=True)
+    )
+    easy = random.sample(easyId, 5)
+    medium = random.sample(mediumId, 5)
+    hard = random.sample(hardId, 5)
+    allQuestion = easy + medium + hard
+    gameQuestions = []
+
+    for i in range(15):
+        gameQuestions.append(
+            GameQuestion(game=gameSession, question=allQuestion[i], position=i + 1)
+        )
+    GameQuestion.objects.bulk_create(gameQuestions)
+    return gameSession
 
 
 def is_expired(game_question):
@@ -34,7 +51,10 @@ def is_expired(game_question):
 
     TODO : comparer timezone.now() à sent_at + TIME_LIMIT_SECONDS + TIME_TOLERANCE_SECONDS.
     """
-    raise NotImplementedError
+    if timezone.now - game_question.sent_at > (
+        rules.TIME_LIMIT_SECONDS + rules.TIME_TOLERANCE_SECONDS
+    ):
+        return True
 
 
 def finish_game(game, status):
@@ -42,7 +62,8 @@ def finish_game(game, status):
 
     TODO : mettre à jour status et finished_at, puis save().
     """
-    raise NotImplementedError
+    game.status = status
+    game.save()
 
 
 def get_current_question(game):
@@ -55,7 +76,15 @@ def get_current_question(game):
       4. si is_expired(...) -> finish_game(game, TIMEOUT) puis return None
       5. return la GameQuestion
     """
-    raise NotImplementedError
+    if game.status != GameSession.Status.IN_PROGRESS:
+        return
+    gameQuestionCurrent = game.game_questions.get(position=game.current_position())
+    if gameQuestionCurrent.sent_at == None:
+        gameQuestionCurrent.sent_at = timezone.now()
+    if is_expired(game_question=gameQuestionCurrent):
+        game.status = GameSession.Status.TIMEOUT
+        return
+    return gameQuestionCurrent
 
 
 @transaction.atomic
@@ -76,4 +105,31 @@ def submit_answer(game, answer_text):
       8. next_question = get_current_question(game) (None si partie finie)
       9. construire et renvoyer le dict
     """
-    raise NotImplementedError
+    nextQuestion = None
+    if game.status != GameSession.Status.IN_PROGRESS:
+        raise ValidationError("Game is finish")
+    gameQuestionCurrent = game.game_questions.get(position=game.current_position())
+    if gameQuestionCurrent.answered_at:
+        raise ValidationError("Question allway answered")
+    if is_expired(gameQuestionCurrent):
+        gameQuestionCurrent.is_correct = False
+        game.status = GameSession.Status.TIMEOUT
+    else:
+        question = Question.objects.get(id=gameQuestionCurrent.id)
+        gameQuestionCurrent.is_correct = answer_text == question.correct_answer
+        if gameQuestionCurrent.is_correct == False:
+            finish_game(game=game, status=GameSession.Status.LOST)
+        else:
+            game.correct_answers = +1
+            nextQuestion = game.game_question.get(position=game.current_position())
+
+        if game.correct_answers == rules.TOTAL_QUESTIONS:
+            finish_game(game=game, status=GameSession.Status.WON)
+
+    return {
+        "is_correct": gameQuestionCurrent.is_correct,
+        "correct_answer": question.corrext_answer,
+        "explanation": question.explanation,
+        "game": game,
+        "next_question": nextQuestion,
+    }
