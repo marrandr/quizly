@@ -1,8 +1,8 @@
 from django.urls import path
 
-from .views import PublicTokenObtainPairView, PublicTokenRefreshView
+from .views import SessionLoginView, TestView
 
 urlpatterns = [
-    path("", PublicTokenObtainPairView.as_view(), name="token_obtain_pair"),
-    path("refresh", PublicTokenRefreshView.as_view(), name="token_refresh"),
+    path("", SessionLoginView.as_view(), name="login"),
+    path("test", TestView.as_view()),
 ]

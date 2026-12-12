@@ -1,9 +1,9 @@
+from django.contrib.auth import login
 from django.db import transaction
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework_simplejwt.tokens import RefreshToken
 
 from .serializers import RegistrationSerializer
 
@@ -17,12 +17,8 @@ def register_view(request):
     with transaction.atomic():
         user = serializer.save()
 
-    refresh = RefreshToken.for_user(user)
-
+    login(request, user)
     return Response(
-        {
-            "access": str(refresh.access_token),
-            "refresh": str(refresh),
-        },
+        {"success": True},
         status=status.HTTP_201_CREATED,
     )
