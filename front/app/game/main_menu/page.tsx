@@ -1,4 +1,9 @@
-
+import Link from "next/link";
 export default function MainMenu() {
-  return (<div></div>);
+  return (
+    <div>
+      Button
+      <Link href="/game/in_game">Play</Link>
+    </div>
+  );
 }

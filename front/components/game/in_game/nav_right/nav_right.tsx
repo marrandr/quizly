@@ -59,8 +59,6 @@ function Prizes() {
         { id: 3, prize: "300$", curent: false },
         { id: 2, prize: "200$", curent: false },
         { id: 1, prize: "100$", curent: true },
-        /*
-*/
     ];
 
     return (
