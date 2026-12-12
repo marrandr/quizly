@@ -26,13 +26,7 @@ PRIZE_LADDER = [
 
 
 def get_difficulty(position):
-    """Position 1..15 -> "easy" (1-5), "medium" (6-10) ou "hard" (11-15)."""
-    if position <= 5:
-        return "easy"
-    if position <= 10:
-        return "medium"
-    else:
-        return "hard"
+    return DIFFICULTIES[position % 5]
 
 
 def get_prize(correct_answers):
