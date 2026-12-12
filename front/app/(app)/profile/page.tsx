@@ -6,7 +6,9 @@ import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { Pencil, Star, Zap } from "lucide-react";
 
+import { AvatarEditor } from "@/components/profile/avatar-editor";
 import { ProfileForm } from "@/components/profile/profile-form";
+import { DEFAULT_AVATAR_URL } from "@/lib/avatar";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/hooks/use-current-user";
 
@@ -88,6 +90,14 @@ export default function ProfilePage() {
     .filter(Boolean)
     .join(" ");
 
+  // L'URL d'un avatar uploadé ne change pas quand le fichier est remplacé.
+  // On ajoute `updated_at` en paramètre pour contourner le cache navigateur
+  // et celui de l'optimiseur d'images de Next.
+  const avatarSrc =
+    user.avatar_url === DEFAULT_AVATAR_URL
+      ? user.avatar_url
+      : `${user.avatar_url}?v=${encodeURIComponent(user.updated_at)}`;
+
   return (
     <section className="relative mx-auto w-full max-w-xl">
       <div
@@ -131,7 +141,7 @@ export default function ProfilePage() {
                 style={AVATAR_RING_STYLE}
               >
                 <Image
-                  src={user.avatar_url}
+                  src={avatarSrc}
                   alt={`Avatar de ${user.username}`}
                   width={96}
                   height={96}
@@ -165,12 +175,20 @@ export default function ProfilePage() {
           </div>
 
           {editing ? (
-            <div className="border border-accent/25 bg-accent/5 p-4">
-              <ProfileForm
+            <div className="flex flex-col gap-6">
+              <AvatarEditor
                 user={user}
-                onSaved={handleSaved}
-                onCancel={() => setEditing(false)}
+                onChanged={async () => {
+                  await refresh();
+                }}
               />
+              <div className="border border-accent/25 bg-accent/5 p-4">
+                <ProfileForm
+                  user={user}
+                  onSaved={handleSaved}
+                  onCancel={() => setEditing(false)}
+                />
+              </div>
             </div>
           ) : (
             <>

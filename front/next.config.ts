@@ -8,6 +8,16 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    // Les avatars uploadés reçoivent `?v=<updated_at>` pour casser le cache
+    // quand le fichier est remplacé. Next 16 exige de déclarer les chemins
+    // locaux autorisés dès qu'ils portent une query string.
+    localPatterns: [
+      { pathname: "/media/**" },
+      { pathname: "/static/**" },
+      { pathname: "/logo.png" },
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {

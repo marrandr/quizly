@@ -1,6 +1,7 @@
 import shutil
 import tempfile
 from io import BytesIO
+from pathlib import Path
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -159,6 +160,28 @@ class ProfileApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("avatar", response.json())
 
+    def test_avatar_replacement_removes_old_file(self):
+        self.client.force_authenticate(self.user)
+        self.client.post(
+            reverse("avatar"),
+            {"avatar": build_image("first.png")},
+            format="multipart",
+        )
+        self.user.refresh_from_db()
+        first_path = Path(self.user.avatar.path)
+        self.assertTrue(first_path.exists())
+
+        response = self.client.post(
+            reverse("avatar"),
+            {"avatar": build_image("second.png")},
+            format="multipart",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.user.refresh_from_db()
+        self.assertFalse(first_path.exists())
+        self.assertTrue(Path(self.user.avatar.path).exists())
+
     def test_avatar_delete_restores_default(self):
         self.client.force_authenticate(self.user)
         self.client.post(
@@ -166,6 +189,9 @@ class ProfileApiTests(APITestCase):
             {"avatar": build_image()},
             format="multipart",
         )
+        self.user.refresh_from_db()
+        avatar_path = Path(self.user.avatar.path)
+        self.assertTrue(avatar_path.exists())
 
         response = self.client.delete(reverse("avatar"))
 
@@ -173,6 +199,7 @@ class ProfileApiTests(APITestCase):
         self.user.refresh_from_db()
         self.assertEqual(self.user.avatar, "")
         self.assertEqual(response.json()["avatar_url"], DEFAULT_AVATAR)
+        self.assertFalse(avatar_path.exists())
 
     # --- /api/users/<username>/ -------------------------------------------
 

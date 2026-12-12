@@ -32,9 +32,17 @@ class AvatarView(APIView):
     parser_classes = (MultiPartParser, FormParser)
 
     def post(self, request):
+        previous_name = request.user.avatar.name
         serializer = AvatarSerializer(request.user, data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
+
+        # Django ne supprime pas l'ancien fichier lors d'un remplacement :
+        # sans ce nettoyage, chaque upload laisse un orphelin dans media/avatars/.
+        current_name = request.user.avatar.name
+        if previous_name and previous_name != current_name:
+            request.user.avatar.storage.delete(previous_name)
+
         return Response(
             UserPrivateSerializer(request.user).data,
             status=status.HTTP_200_OK,
